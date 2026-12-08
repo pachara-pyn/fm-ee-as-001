@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แจ้งให้ดำเนินการ (ผู้แจ้งเหตุ) - FM-EE.AS-001</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Sarabun", Tahoma, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f9;
+      color: #222;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .doc-code {
+      text-align: right;
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+    }
+    .red-box {
+      border: 2px solid #dc2626;
+      border-radius: 8px;
+      padding: 18px;
+      background: #fffafa;
+    }
+    .red-box h3 {
+      margin: 0 0 16px 0;
+      color: #b91c1c;
+      font-size: 18px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .row label {
+      width: 170px;
+      font-weight: 600;
+    }
+    .row input, .row textarea {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .row textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .btn-submit {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: #b91c1c; }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+    .result-card {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      display: none;
+    }
+    .ticket-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-top">
+      <div>
+        <h2 style="margin:0;">แบบฟอร์มแจ้งให้ดำเนินการ</h2>
+        <div style="color:#555; font-size:14px;">งานวิศวกรรมไฟฟ้าและโทรศัพท์</div>
+      </div>
+      <div class="doc-code">
+        <strong>FM-EE.AS-001</strong><br />
+        REV.01
+      </div>
+    </div>
+
+    <form id="requesterForm">
+      <div class="red-box">
+        <h3>ส่วนผู้แจ้งเหตุ (กรอบสีแดง)</h3>
+
+        <div class="row">
+          <label for="dateRequest">วันที่แจ้ง:</label>
+          <input type="date" id="dateRequest" required />
+        </div>
+
+        <div class="row">
+          <label for="subject">เรื่อง:</label>
+          <input type="text" id="subject" placeholder="เช่น ขอตรวจสอบไฟส่องสว่าง / ระบบโทรศัพท์" required />
+        </div>
+
+        <div class="row">
+          <label for="recipient">เรียน:</label>
+          <input type="text" id="recipient" value="หัวหน้างานวิศวกรรมไฟฟ้าและโทรศัพท์" required />
+        </div>
+
+        <div class="row">
+          <label for="requesterName">ชื่อผู้แจ้ง:</label>
+          <input type="text" id="requesterName" placeholder="ระบุชื่อ-นามสกุล" required />
+        </div>
+
+        <div class="row">
+          <label for="phone">โทรศัพท์:</label>
+          <input type="text" id="phone" placeholder="เบอร์ภายใน หรือ เบอร์มือถือ" required />
+        </div>
+
+        <div class="row">
+          <label for="department">กอง/ศูนย์/หอฯ/สถานที่:</label>
+          <input type="text" id="department" placeholder="ระบุหน่วยงานและสถานที่ปฏิบัติงาน" required />
+        </div>
+
+        <div class="row">
+          <label for="detail">รายละเอียดที่แจ้ง:</label>
+          <textarea id="detail" placeholder="อธิบายอาการหรือความต้องการให้ดำเนินการอย่างชัดเจน" required></textarea>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button type="submit" class="btn-submit" id="submitBtn">ส่งใบแจ้งงาน</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="result-card" id="resultCard">
+      <div style="font-weight:700; color:#991b1b;">บันทึกใบแจ้งงานเรียบร้อยแล้ว</div>
+      <div>หมายเลขติดตามงาน (Ticket ID):</div>
+      <div class="ticket-badge" id="ticketOutput">-</div>
+      <div style="font-size:13px; color:#444; margin-top:8px;">
+        สามารถส่งหมายเลขงานนี้ให้ผู้ปฏิบัติงานเพื่อค้นหาและบันทึกผลในหน้าของช่างได้ทันที
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWSybyY2KDvrE11hGz0YFgah_bu5o4B9ka_mYG0JCjNCQrNPyLZW6M-v6BQcgIVeHJtA/exec';
+    document.getElementById('dateRequest').valueAsDate = new Date();
+
+    document.getElementById('requesterForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งข้อมูล...';
+
+      const subjectText = document.getElementById('subject').value.trim();
+      const detailText = document.getElementById('detail').value.trim();
+
+      const payload = {
+        action: 'createTicket',
+        docNo: 'FM-EE.AS-001',
+        dateRequest: document.getElementById('dateRequest').value,
+        subject: detailText ? `${subjectText} — ${detailText}` : subjectText,
+        recipient: document.getElementById('recipient').value.trim(),
+        requesterName: document.getElementById('requesterName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        department: document.getElementById('department').value.trim()
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          document.getElementById('ticketOutput').textContent = data.ticketId;
+          document.getElementById('resultCard').style.display = 'block';
+          document.getElementById('requesterForm').reset();
+          document.getElementById('recipient').value = 'หัวหน้างานวิศวกรรมไฟฟ้าและโทรศัพท์';
+          document.getElementById('dateRequest').valueAsDate = new Date();
+        } else {
+          alert('บันทึกไม่สำเร็จ: ' + (data.message || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อระบบ');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ส่งใบแจ้งงาน';
+      }
+    });
+  </script>
+</body>
+</html>
