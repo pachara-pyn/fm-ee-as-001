@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบสำรวจความพึงพอใจของผู้รับบริการ - FM-EE.AS-001</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Sarabun", Tahoma, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f9;
+      color: #222;
+    }
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn-search {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .summary-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .summary-box h3 {
+      margin: 0 0 12px 0;
+      color: #334155;
+      font-size: 16px;
+    }
+    .yellow-box {
+      border: 2px solid #eab308;
+      background: #fefce8;
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .yellow-box h3 {
+      margin: 0 0 14px 0;
+      color: #a16207;
+      font-size: 18px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .row label.field-label {
+      width: 195px;
+      font-weight: 600;
+    }
+    .row input[type="text"], .row textarea {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .readonly-input {
+      background: #f1f5f9 !important;
+      color: #334155;
+    }
+    .row textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      flex: 1;
+    }
+    .option-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    .btn-save {
+      background: #ca8a04;
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-save:hover { background: #a16207; }
+    .btn-save:disabled { background: #9ca3af; cursor: not-allowed; }
+    #evalPanel { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 style="margin-top:0;">แบบสำรวจความพึงพอใจของผู้รับบริการ</h2>
+    <div style="color:#555; font-size:14px; margin-bottom:16px;">เอกสารอ้างอิง: FM-EE.AS-001 REV.01 (ส่วนผู้ประเมินผล)</div>
+
+    <div class="search-box">
+      <input type="text" id="ticketInput" placeholder="กรอกหมายเลข Ticket ID เช่น TK-20261208-110000" />
+      <button type="button" class="btn-search" id="searchBtn" onclick="fetchTicket()">ค้นหางาน</button>
+    </div>
+
+    <div id="evalPanel">
+      <div class="summary-box">
+        <h3>สรุปข้อมูลใบแจ้งงานและการปฏิบัติงาน (อ่านอย่างเดียว)</h3>
+        <div class="row"><label class="field-label">สถานะปัจจุบัน:</label><input type="text" id="sStatus" class="readonly-input" readonly /></div>
+        <div class="row"><label class="field-label">ผู้แจ้ง / หน่วยงาน:</label><input type="text" id="sRequester" class="readonly-input" readonly /></div>
+        <div class="row"><label class="field-label">เรื่องและรายละเอียด:</label><input type="text" id="sSubject" class="readonly-input" readonly /></div>
+        <div class="row"><label class="field-label">ผู้รับผิดชอบ:</label><input type="text" id="sAssignee" class="readonly-input" readonly /></div>
+        <div class="row"><label class="field-label">รายละเอียดการดำเนินการ:</label><input type="text" id="sWorkDetails" class="readonly-input" readonly /></div>
+      </div>
+
+      <form id="evalForm">
+        <div class="yellow-box">
+          <h3>ส่วนประเมินความพึงพอใจ (กรอบสีเหลือง)</h3>
+
+          <div class="row">
+            <label class="field-label">1. ผู้บริการได้ดำเนินการให้:</label>
+            <div class="option-group">
+              <label><input type="radio" name="evalResult" value="เป็นที่เรียบร้อยแล้ว" required /> เป็นที่เรียบร้อยแล้ว</label>
+              <label><input type="radio" name="evalResult" value="ไม่เรียบร้อย" /> ไม่เรียบร้อย</label>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field-label" for="evalReason">กรณีไม่เรียบร้อย (เนื่องจาก):</label>
+            <input type="text" id="evalReason" placeholder="ระบุเหตุผลหากเลือกไม่เรียบร้อย" />
+          </div>
+
+          <div class="row">
+            <label class="field-label">2. ระดับความพึงพอใจ:</label>
+            <div class="option-group">
+              <label><input type="radio" name="satisfactionLevel" value="ดีเยี่ยม (≥ 90%)" required /> ดีเยี่ยม (≥ 90%)</label>
+              <label><input type="radio" name="satisfactionLevel" value="ดีมาก (≥ 80%)" /> ดีมาก (≥ 80%)</label>
+              <label><input type="radio" name="satisfactionLevel" value="ดี (≥ 70%)" /> ดี (≥ 70%)</label>
+              <label><input type="radio" name="satisfactionLevel" value="พอใช้" /> พอใช้</label>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field-label">3. ควรปรับปรุงในเรื่องใด:</label>
+            <div class="option-group">
+              <label><input type="checkbox" class="imp-check" value="ความพร้อมของเครื่องมือ/อุปกรณ์" /> ความพร้อมของเครื่องมือ/อุปกรณ์</label>
+              <label><input type="checkbox" class="imp-check" value="การแต่งกาย" /> การแต่งกาย</label>
+              <label><input type="checkbox" class="imp-check" value="ความสะอาดพื้นที่หลังปฏิบัติงาน/ความเรียบร้อยของงาน" /> ความสะอาดพื้นที่หลังปฏิบัติงาน/ความเรียบร้อยของงาน</label>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field-label" for="suggestions">ข้อเสนอแนะ:</label>
+            <textarea id="suggestions" placeholder="ระบุข้อเสนอแนะเพิ่มเติม (ถ้ามี)"></textarea>
+          </div>
+
+          <button type="submit" class="btn-save" id="saveBtn">ส่งผลประเมิน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'YOUR_WEB_APP_URL_HERE';
+    let activeTicketId = '';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('ticketId')) {
+      document.getElementById('ticketInput').value = urlParams.get('ticketId');
+      fetchTicket();
+    }
+
+    async function fetchTicket() {
+      const id = document.getElementById('ticketInput').value.trim();
+      if (!id) {
+        alert('กรุณากรอกหมายเลข Ticket ID');
+        return;
+      }
+
+      const btn = document.getElementById('searchBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังค้นหา...';
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getTicket&ticketId=${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          const d = data.data;
+          activeTicketId = id;
+
+          document.getElementById('sStatus').value = d.Status || '';
+          document.getElementById('sRequester').value = `${d.Requester_Name || '-'} (${d.Department || '-'})`;
+          document.getElementById('sSubject').value = d.Subject || '';
+          document.getElementById('sAssignee').value = d.Assignee || '-';
+          document.getElementById('sWorkDetails').value = d.Work_Details || '-';
+
+          document.getElementById('evalReason').value = d.Eval_Reason || '';
+          document.getElementById('suggestions').value = d.Suggestions || '';
+
+          document.getElementById('evalPanel').style.display = 'block';
+        } else {
+          alert('ไม่พบข้อมูลของ Ticket ID นี้');
+          document.getElementById('evalPanel').style.display = 'none';
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการดึงข้อมูล');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ค้นหางาน';
+      }
+    }
+
+    document.getElementById('evalForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!activeTicketId) return;
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งผลประเมิน...';
+
+      const evalResult = document.querySelector('input[name="evalResult"]:checked')?.value || '';
+      const satisfactionLevel = document.querySelector('input[name="satisfactionLevel"]:checked')?.value || '';
+      const improvements = Array.from(document.querySelectorAll('.imp-check:checked')).map(el => el.value).join(', ');
+
+      const payload = {
+        action: 'updateTicket',
+        step: 'yellow',
+        ticketId: activeTicketId,
+        evalResult: evalResult,
+        evalReason: document.getElementById('evalReason').value.trim(),
+        satisfactionLevel: satisfactionLevel,
+        improvementNeeds: improvements,
+        suggestions: document.getElementById('suggestions').value.trim()
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          alert('บันทึกผลประเมินเรียบร้อยแล้ว ขอบคุณครับ');
+          fetchTicket();
+        } else {
+          alert('บันทึกไม่สำเร็จ: ' + (data.message || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการบันทึกผลประเมิน');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ส่งผลประเมิน';
+      }
+    });
+  </script>
+</body>
+</html>
