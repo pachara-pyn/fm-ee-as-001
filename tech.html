@@ -348,7 +348,7 @@
       btn.textContent = 'กำลังค้นหา...';
 
       try {
-        const url = `${SCRIPT_URL}?action=getTicket&ticketId=${encodeURIComponent(id)}&techPin=${encodeURIComponent(verifiedPin)}`;
+        const url = `${SCRIPT_URL}?action=getTicket&mode=tech&ticketId=${encodeURIComponent(id)}&techPin=${encodeURIComponent(verifiedPin)}`;
         const res = await fetch(url);
         const data = await res.json();
 
