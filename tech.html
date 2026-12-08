@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บันทึกผลการปฏิบัติงาน (สำหรับช่าง) - FM-EE.AS-001</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Sarabun", Tahoma, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f9;
+      color: #222;
+    }
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn-search {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .red-readonly {
+      border: 2px solid #dc2626;
+      background: #fffafa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .red-readonly h3 {
+      margin: 0 0 12px 0;
+      color: #b91c1c;
+      font-size: 16px;
+    }
+    .blue-box {
+      border: 2px solid #2563eb;
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .blue-box h3 {
+      margin: 0 0 14px 0;
+      color: #1d4ed8;
+      font-size: 18px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .row label {
+      width: 185px;
+      font-weight: 600;
+    }
+    .row input, .row select, .row textarea {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .readonly-input {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .row textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+    .btn-save {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-save:hover { background: #1d4ed8; }
+    .btn-save:disabled { background: #9ca3af; cursor: not-allowed; }
+    #workPanel { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 style="margin-top:0;">ส่วนงานข้อมูลวิศวกรรมไฟฟ้าและโทรศัพท์ (สำหรับผู้ปฏิบัติงาน)</h2>
+    <div style="color:#555; font-size:14px; margin-bottom:16px;">เอกสารอ้างอิง: FM-EE.AS-001 REV.01</div>
+
+    <div class="search-box">
+      <input type="text" id="ticketInput" placeholder="กรอกหมายเลข Ticket ID เช่น TK-20261208-110000" />
+      <button type="button" class="btn-search" id="searchBtn" onclick="fetchTicket()">ค้นหางาน</button>
+    </div>
+
+    <div id="workPanel">
+      <div class="red-readonly">
+        <h3>ข้อมูลจากผู้แจ้งเหตุ (อ่านอย่างเดียว)</h3>
+        <div class="row"><label>สถานะปัจจุบัน:</label><input type="text" id="rStatus" class="readonly-input" readonly /></div>
+        <div class="row"><label>วันที่แจ้ง:</label><input type="text" id="rDate" class="readonly-input" readonly /></div>
+        <div class="row"><label>ผู้แจ้ง:</label><input type="text" id="rName" class="readonly-input" readonly /></div>
+        <div class="row"><label>โทรศัพท์:</label><input type="text" id="rPhone" class="readonly-input" readonly /></div>
+        <div class="row"><label>หน่วยงาน/สถานที่:</label><input type="text" id="rDept" class="readonly-input" readonly /></div>
+        <div class="row"><label>เรื่องและรายละเอียด:</label><input type="text" id="rSubject" class="readonly-input" readonly /></div>
+      </div>
+
+      <form id="techForm">
+        <div class="blue-box">
+          <h3>ส่วนผู้ปฏิบัติงาน (กรอบสีน้ำเงิน)</h3>
+
+          <div class="row">
+            <label for="workType">ประเภทงาน:</label>
+            <select id="workType" required>
+              <option value="งาน CM">งาน CM</option>
+              <option value="งานติดตั้ง">งานติดตั้ง</option>
+              <option value="งานโยกย้าย">งานโยกย้าย</option>
+              <option value="งานรื้อถอน">งานรื้อถอน</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="startDate">วันที่เริ่มดำเนินการ:</label>
+            <input type="date" id="startDate" required />
+          </div>
+
+          <div class="row">
+            <label for="estFinishDate">วันที่คาดว่าจะแล้วเสร็จ:</label>
+            <input type="date" id="estFinishDate" />
+          </div>
+
+          <div class="row">
+            <label for="actFinishDate">วันที่ดำเนินการเสร็จ:</label>
+            <input type="date" id="actFinishDate" />
+          </div>
+
+          <div class="row">
+            <label for="workDetails">รายละเอียดการดำเนินการ:</label>
+            <textarea id="workDetails" placeholder="บันทึกขั้นตอนหรือผลที่ดำเนินการ..." required></textarea>
+          </div>
+
+          <div class="row">
+            <label for="equipmentUsed">อุปกรณ์/อะไหล่ที่ใช้:</label>
+            <input type="text" id="equipmentUsed" placeholder="ไม่มี หรือ ระบุรายการ" />
+          </div>
+
+          <div class="row">
+            <label for="equipmentPurchased">อุปกรณ์/อะไหล่ที่ต้องจัดซื้อ:</label>
+            <input type="text" id="equipmentPurchased" placeholder="ไม่มี หรือ ระบุรายการ" />
+          </div>
+
+          <div class="row">
+            <label for="machineNo">หมายเลขเครื่อง / ทรัพย์สิน:</label>
+            <input type="text" id="machineNo" placeholder="ระบุหากมี" />
+          </div>
+
+          <div class="row">
+            <label for="problems">ปัญหาและอุปสรรค:</label>
+            <input type="text" id="problems" placeholder="ไม่มี หรือ ระบุปัญหาที่พบ" />
+          </div>
+
+          <div class="row">
+            <label for="assignee">ผู้รับผิดชอบ / ผู้ร่วมปฏิบัติงาน:</label>
+            <input type="text" id="assignee" placeholder="ระบุชื่อผู้รับผิดชอบและผู้ร่วมงาน" required />
+          </div>
+
+          <button type="submit" class="btn-save" id="saveBtn">บันทึกผลการปฏิบัติงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'YOUR_WEB_APP_URL_HERE';
+    let activeTicketId = '';
+
+    async function fetchTicket() {
+      const id = document.getElementById('ticketInput').value.trim();
+      if (!id) {
+        alert('กรุณากรอกหมายเลข Ticket ID');
+        return;
+      }
+
+      const btn = document.getElementById('searchBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังค้นหา...';
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getTicket&ticketId=${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          const d = data.data;
+          activeTicketId = id;
+
+          document.getElementById('rStatus').value = d.Status || '';
+          document.getElementById('rDate').value = d.Date_Request || '';
+          document.getElementById('rName').value = d.Requester_Name || '';
+          document.getElementById('rPhone').value = d.Phone || '';
+          document.getElementById('rDept').value = d.Department || '';
+          document.getElementById('rSubject').value = d.Subject || '';
+
+          document.getElementById('workType').value = d.Work_Type || 'งาน CM';
+          document.getElementById('startDate').value = d.Start_Date || '';
+          document.getElementById('estFinishDate').value = d.Est_Finish_Date || '';
+          document.getElementById('actFinishDate').value = d.Act_Finish_Date || '';
+          document.getElementById('workDetails').value = d.Work_Details || '';
+          document.getElementById('equipmentUsed').value = d.Equipment_Used || '';
+          document.getElementById('equipmentPurchased').value = d.Equipment_Purchased || '';
+          document.getElementById('machineNo').value = d.Machine_No || '';
+          document.getElementById('problems').value = d.Problems || '';
+          document.getElementById('assignee').value = d.Assignee || '';
+
+          document.getElementById('workPanel').style.display = 'block';
+        } else {
+          alert('ไม่พบข้อมูลของ Ticket ID นี้');
+          document.getElementById('workPanel').style.display = 'none';
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการดึงข้อมูล');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ค้นหางาน';
+      }
+    }
+
+    document.getElementById('techForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!activeTicketId) return;
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      const payload = {
+        action: 'updateTicket',
+        step: 'blue',
+        ticketId: activeTicketId,
+        workType: document.getElementById('workType').value,
+        startDate: document.getElementById('startDate').value,
+        estFinishDate: document.getElementById('estFinishDate').value,
+        actFinishDate: document.getElementById('actFinishDate').value,
+        workDetails: document.getElementById('workDetails').value.trim(),
+        equipmentUsed: document.getElementById('equipmentUsed').value.trim(),
+        equipmentPurchased: document.getElementById('equipmentPurchased').value.trim(),
+        machineNo: document.getElementById('machineNo').value.trim(),
+        problems: document.getElementById('problems').value.trim(),
+        assignee: document.getElementById('assignee').value.trim()
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          alert('บันทึกผลการปฏิบัติงานเรียบร้อยแล้ว');
+          fetchTicket();
+        } else {
+          alert('บันทึกไม่สำเร็จ: ' + (data.message || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกผลการปฏิบัติงาน';
+      }
+    });
+  </script>
+</body>
+</html>
