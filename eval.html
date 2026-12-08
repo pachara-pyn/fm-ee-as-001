@@ -212,7 +212,7 @@
       btn.textContent = 'กำลังค้นหา...';
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getTicket&ticketId=${encodeURIComponent(id)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getTicket&mode=eval&ticketId=${encodeURIComponent(id)}`);
         const data = await res.json();
 
         if (data.status === 'success') {
