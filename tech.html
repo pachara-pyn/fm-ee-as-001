@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>บันทึกผลการปฏิบัติงาน (สำหรับช่าง) - FM-EE.AS-001</title>
+  <title>เข้าสู่ระบบผู้ปฏิบัติงาน - FM-EE.AS-001</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -21,6 +21,67 @@
       border-radius: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
+    .login-box {
+      max-width: 420px;
+      margin: 40px auto;
+      border: 2px solid #2563eb;
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .login-box h2 {
+      margin: 0 0 8px 0;
+      color: #1d4ed8;
+      font-size: 20px;
+    }
+    .login-box p {
+      margin: 0 0 18px 0;
+      color: #475569;
+      font-size: 14px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .btn-login {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-login:hover { background: #1d4ed8; }
+    .btn-login:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    #techMainContent { display: none; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-logout {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-logout:hover { background: #cbd5e1; }
+
     .search-box {
       display: flex;
       gap: 10px;
@@ -110,9 +171,25 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2 style="margin-top:0;">ส่วนงานข้อมูลวิศวกรรมไฟฟ้าและโทรศัพท์ (สำหรับผู้ปฏิบัติงาน)</h2>
-    <div style="color:#555; font-size:14px; margin-bottom:16px;">เอกสารอ้างอิง: FM-EE.AS-001 REV.01</div>
+  <!-- หน้าจอใส่รหัสผ่านก่อนเข้าใช้งาน -->
+  <div id="loginScreen" class="login-box">
+    <h2>เข้าสู่ระบบผู้ปฏิบัติงาน</h2>
+    <p>กรุณากรอกรหัสผ่านสำหรับทีมช่างเพื่อเข้าถึงหน้าค้นหาและบันทึกผลการปฏิบัติงาน (FM-EE.AS-001)</p>
+    <form id="loginForm">
+      <input type="password" id="loginPinInput" placeholder="กรอกรหัสผ่านช่าง" required />
+      <button type="submit" class="btn-login" id="loginBtn">ยืนยันรหัสผ่าน</button>
+    </form>
+  </div>
+
+  <!-- หน้าหลักของช่าง (แสดงหลังปลดล็อกแล้วเท่านั้น) -->
+  <div id="techMainContent" class="container">
+    <div class="top-bar">
+      <div>
+        <h2 style="margin:0;">ส่วนงานข้อมูลวิศวกรรมไฟฟ้าและโทรศัพท์ (สำหรับผู้ปฏิบัติงาน)</h2>
+        <div style="color:#555; font-size:14px;">เอกสารอ้างอิง: FM-EE.AS-001 REV.01</div>
+      </div>
+      <button type="button" class="btn-logout" onclick="lockTechScreen()">ล็อกหน้าจอ</button>
+    </div>
 
     <div class="search-box">
       <input type="text" id="ticketInput" placeholder="กรอกหมายเลข Ticket ID เช่น TK-20261208-110000" />
@@ -198,9 +275,71 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWSybyY2KDvrE11hGz0YFgah_bu5o4B9ka_mYG0JCjNCQrNPyLZW6M-v6BQcgIVeHJtA/exec';
+    let verifiedPin = '';
     let activeTicketId = '';
 
+    // ปลดล็อกเฉพาะใน Session ปัจจุบันของแท็บเบราว์เซอร์
+    const savedSessionPin = sessionStorage.getItem('techVerifiedPin');
+    if (savedSessionPin) {
+      verifiedPin = savedSessionPin;
+      showUnlockedScreen();
+    }
+
+    function showUnlockedScreen() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('techMainContent').style.display = 'block';
+    }
+
+    function lockTechScreen() {
+      verifiedPin = '';
+      activeTicketId = '';
+      sessionStorage.removeItem('techVerifiedPin');
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('workPanel').style.display = 'none';
+      document.getElementById('techMainContent').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'block';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const pinInput = document.getElementById('loginPinInput').value.trim();
+      if (!pinInput) return;
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'verifyPin',
+            techPin: pinInput
+          })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          verifiedPin = pinInput;
+          sessionStorage.setItem('techVerifiedPin', pinInput);
+          showUnlockedScreen();
+        } else {
+          alert(data.message || 'รหัสผ่านไม่ถูกต้อง');
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการตรวจสอบรหัสผ่าน');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันรหัสผ่าน';
+      }
+    });
+
     async function fetchTicket() {
+      if (!verifiedPin) {
+        lockTechScreen();
+        return;
+      }
+
       const id = document.getElementById('ticketInput').value.trim();
       if (!id) {
         alert('กรุณากรอกหมายเลข Ticket ID');
@@ -262,6 +401,7 @@
         action: 'updateTicket',
         step: 'blue',
         ticketId: activeTicketId,
+        techPin: verifiedPin,
         workType: document.getElementById('workType').value,
         startDate: document.getElementById('startDate').value,
         estFinishDate: document.getElementById('estFinishDate').value,
@@ -286,6 +426,9 @@
           fetchTicket();
         } else {
           alert('บันทึกไม่สำเร็จ: ' + (data.message || 'Unknown error'));
+          if (data.message && data.message.includes('รหัสผ่าน')) {
+            lockTechScreen();
+          }
         }
       } catch (err) {
         alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
